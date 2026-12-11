@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Chương 1 — Đối tượng, phương pháp nghiên cứu và chức năng của kinh tế chính trị Mác – Lênin — Kinh tế chính trị Mác – Lênin</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f5fa; color: #1c2733; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 22px 10px 8px; }
+  header h1 { font-size: 22px; color: #1f3b63; }
+  header p { color: #5a6b80; font-size: 14px; margin-top: 6px; }
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(31,59,99,.08); padding: 20px; margin-top: 14px; }
+  .btn { display: inline-block; border: none; cursor: pointer; background: #1f6fd6; color: #fff; font-size: 16px; font-weight: 600; padding: 12px 22px; border-radius: 10px; }
+  .btn:hover { background: #185cb4; }
+  .btn.ghost { background: #e8eef7; color: #1f3b63; }
+  .btn.ghost:hover { background: #d7e2f2; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .spread { justify-content: space-between; }
+  label.opt-mode { display: flex; gap: 8px; align-items: center; background: #f2f5fa; border: 2px solid #dbe4f0; border-radius: 10px; padding: 12px 14px; cursor: pointer; flex: 1; min-width: 200px; }
+  label.opt-mode input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+  .chk input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .progress { height: 10px; background: #e3eaf4; border-radius: 6px; overflow: hidden; margin: 10px 0 4px; }
+  .progress > div { height: 100%; background: #1f6fd6; width: 0%; transition: width .25s; }
+  .meta { font-size: 14px; color: #5a6b80; display: flex; justify-content: space-between; }
+  .qtext { font-size: 18px; font-weight: 700; line-height: 1.45; margin: 12px 0 16px; }
+  .answers { display: grid; gap: 10px; }
+  .ans { text-align: left; width: 100%; background: #f7f9fc; border: 2px solid #dbe4f0; border-radius: 10px; padding: 13px 15px; font-size: 16px; cursor: pointer; line-height: 1.4; color: #1c2733; -webkit-text-fill-color: #1c2733; opacity: 1; }
+  .ans:disabled { opacity: 1; color: #1c2733; -webkit-text-fill-color: #1c2733; }
+  .ans:hover { border-color: #1f6fd6; }
+  .ans.sel { border-color: #1f6fd6; background: #e8f1fd; }
+  .ans.right { border-color: #1d9d55; background: #e5f7ec; }
+  .ans.wrong { border-color: #d63b3b; background: #fdecec; }
+  .ans .tag { font-weight: 700; margin-right: 8px; color: #1f3b63; }
+  .feedback { margin-top: 14px; font-size: 15px; padding: 12px 14px; border-radius: 10px; display: none; }
+  .feedback.ok { display: block; background: #e5f7ec; color: #146c3c; }
+  .feedback.bad { display: block; background: #fdecec; color: #9c2222; }
+  .note { margin-top: 10px; font-size: 13.5px; color: #8a6d1a; background: #fff7dd; border-radius: 8px; padding: 10px 12px; display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin-top: 12px; }
+  .grid button { border: 1.5px solid #c9d6e8; background: #fff; border-radius: 8px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+  .grid button.done { background: #1f6fd6; color: #fff; border-color: #1f6fd6; }
+  .grid button.cur { outline: 3px solid #f2b01e; }
+  .grid button.bad { background: #d63b3b; border-color: #d63b3b; color: #fff; }
+  .score { text-align: center; }
+  .score .big { font-size: 44px; font-weight: 800; color: #1f3b63; }
+  .review { margin-top: 14px; }
+  .review .item { border-top: 1px solid #e3eaf4; padding: 12px 0; }
+  .review .item b { color: #1f3b63; }
+  .yours { color: #d63b3b; } .correct { color: #1d9d55; font-weight: 600; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .mt { margin-top: 16px; }
+  .homebtn { position: fixed; top: 12px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: none; background: #1f6fd6; color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(31,59,99,.25); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .homebtn:hover { background: #185cb4; }
+  .homebtn svg { width: 24px; height: 24px; fill: #fff; }
+  .hist { margin-top: 16px; border-top: 1px solid #e3eaf4; padding-top: 12px; }
+  .hist h3 { font-size: 15px; color: #1f3b63; margin-bottom: 8px; }
+  .hist .hrow { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #e3eaf4; }
+  .hist .hrow:last-child { border-bottom: none; }
+  .breakdown { font-size: 17px; font-weight: 700; margin-top: 8px; }
+  .breakdown .ok { color: #1d9d55; } .breakdown .bad { color: #d63b3b; } .breakdown .skip { color: #5a6b80; }
+</style>
+</head>
+<body>
+<button class="homebtn" id="btnHome" onclick="goHome()" title="Về trang đầu" aria-label="Về trang đầu"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6H11v6H7a1 1 0 0 1-1-1v-9H3z"/></svg></button>
+<div class="wrap">
+  <header>
+    <h1>Quiz Chương 1 — Đối tượng, phương pháp nghiên cứu và chức năng của kinh tế chính trị Mác – Lênin</h1>
+    <p>64 câu trắc nghiệm — làm trực tiếp trên trang này, chấm điểm ngay</p>
+  </header>
+
+  <!-- START -->
+  <div class="card" id="screen-start">
+    <h2 style="font-size:18px;margin-bottom:12px;">Chọn chế độ làm bài</h2>
+    <div class="row">
+      <label class="opt-mode"><input type="radio" name="mode" value="practice" checked>
+        <span><b>Luyện tập</b><br><small>Biết đúng/sai ngay sau mỗi câu</small></span></label>
+      <label class="opt-mode"><input type="radio" name="mode" value="exam">
+        <span><b>Thi thử</b><br><small>Làm hết 64 câu, nộp bài mới chấm (tối đa 64 phút)</small></span></label>
+    </div>
+    <div class="row mt">
+      <label class="chk"><input type="checkbox" id="shuffleQ"> Trộn thứ tự câu hỏi</label>
+      <label class="chk"><input type="checkbox" id="shuffleA"> Trộn thứ tự đáp án</label>
+    </div>
+    <div class="center mt">
+      <button class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+    </div>
+    <div class="hist hidden" id="histStart"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="meta"><span id="counter">Câu 1/64</span><span id="timer"></span><span id="scoreLive"></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="note" id="qnote"></div>
+    <div class="row spread mt">
+      <button class="btn ghost" id="btnPrev" onclick="go(-1)">← Câu trước</button>
+      <button class="btn ghost" id="btnGrid" onclick="toggleGrid()">Danh sách câu</button>
+      <button class="btn" id="btnNext" onclick="go(1)">Câu tiếp →</button>
+    </div>
+    <div class="grid hidden" id="grid"></div>
+    <div class="center mt">
+      <button class="btn hidden" id="btnSubmit" onclick="submitQuiz()">Nộp bài &amp; xem kết quả</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card hidden" id="screen-result">
+    <div class="score">
+      <div class="big" id="finalScore">0/64</div>
+      <p class="breakdown" id="finalBreakdown"></p>
+      <p id="finalMsg" style="margin-top:6px;color:#5a6b80;"></p>
+    </div>
+    <div class="row center mt" style="justify-content:center;">
+      <button class="btn" onclick="location.reload()">Làm lại từ đầu</button>
+      <button class="btn ghost hidden" id="btnRetryWrong" onclick="retryWrong()">Làm lại các câu sai</button>
+    </div>
+    <div class="hist hidden" id="histResult"></div>
+    <div class="review" id="review"></div>
+    <p class="breakdown center" id="finalBreakdown2"></p>
+  </div>
+</div>
+
+<script>
+const DATA = [{"n": 1, "q": "Kinh tế chính trị Mác - Lênin đã kế thừa và phát triển trực tiếp những thành tựu của:", "options": {"A": "Chủ nghĩa trọng thương", "B": "Chủ nghĩa trọng nông", "C": "Kinh tế chính trị cổ điển Anh", "D": "Kinh tế chính trị tầm thường"}, "answer": "C"}, {"n": 2, "q": "Đối tượng nghiên cứu của kinh tế chính trị Mác - Lênin là:", "options": {"A": "Sản xuất của cải vật chất", "B": "Quan hệ sản xuất trong mối quan hệ tác động qua lại với lực lượng sản xuất và kiến trúc thượng tầng", "C": "Quá trình sản xuất, phân phối, trao đổi, tiêu dùng", "D": "Quan hệ xã hội giữa người với người"}, "answer": "B"}, {"n": 3, "q": "Phương pháp quan trọng nhất để nghiên cứu kinh tế - chính trị Mác - Lênin là:", "options": {"A": "Trừu tượng hóa khoa học", "B": "Phân tích và tổng hợp", "C": "Mô hình hóa", "D": "Điều tra thống kê"}, "answer": "A"}, {"n": 4, "q": "Phương pháp trừu tượng hóa khoa học là:", "options": {"A": "Gạt bỏ những bộ phận phức tạp của đối tượng nghiên cứu", "B": "Gạt bỏ các hiện tượng ngẫu nhiên, bề ngoài, chỉ giữ lại những mối liên hệ phổ biến mang tính bản chất", "C": "Quá trình đi từ cụ thể đến trừu tượng và ngược lại", "D": "Gạt bỏ những bộ phận đơn giản của đối tượng nghiên cứu"}, "answer": "B"}, {"n": 5, "q": "Chức năng của Kinh tế chính trị Mác - Lênin gồm:", "options": {"A": "Nhận thức, thực tiễn", "B": "Tư tưởng, nhận thức, thực tiễn", "C": "Phương pháp luận, tư tưởng, nhận thức", "D": "Nhận thức, thực tiễn, tư tưởng, phương pháp luận"}, "answer": "D"}, {"n": 6, "q": "Chức năng tư tưởng của Kinh tế Chính trị Mác - Lênin thể hiện ở:", "options": {"A": "Góp phần xây dựng thế giới quan cách mạng của giai cấp công nhân", "B": "Tạo niềm tin thắng lợi trong cuộc đấu tranh xóa bỏ áp bức bóc lột", "C": "Là vũ khí tư tưởng của giai cấp công nhân và nhân dân lao động trong công cuộc xây dựng chủ nghĩa xã hội", "D": "Tất cả đều đúng"}, "answer": "D"}, {"n": 7, "q": "Bản chất khoa học và cách mạng của kinh tế chính trị Mác - Lênin thể hiện ở chức năng nào?", "options": {"A": "Nhận thức, thực tiễn", "B": "Tư tưởng, nhận thức, thực tiễn", "C": "Phương pháp luận, tư tưởng, nhận thức", "D": "Nhận thức, thực tiễn, tư tưởng, phương pháp luận"}, "answer": "D"}, {"n": 8, "q": "Ai được coi là nhà kinh tế thời kỳ công trường thủ công?", "options": {"A": "W. Petty", "B": "A. Smith", "C": "D. Ricardo", "D": "R.T. Malthus"}, "answer": "A"}, {"n": 9, "q": "Ai là người đầu tiên đưa ra khái niệm \"Kinh tế chính trị\"?", "options": {"A": "Antoine Montchretiên", "B": "Francois Quesney", "C": "Tomas Mun", "D": "William Petty"}, "answer": "A"}, {"n": 10, "q": "Thuật ngữ \"Kinh tế chính trị\" đượ sử dụng lần đầu tiên vào năm nào?", "options": {"A": "1610", "B": "1615", "C": "1612", "D": "1618"}, "answer": "B"}, {"n": 11, "q": "\"Những thời đại kinh tế khác nhau không phải ở chỗ chúng ta sản xuất cái gì, mà là ở chỗ chúng sản xuất bằng cách nào, với những tư liệu lao động nào\". Câu nói trên của ai?", "options": {"A": "Smith", "B": "Ph. Ăngghen", "C": "Mác", "D": "Ricardo"}, "answer": "C"}, {"n": 12, "q": "D.Ricardo là nhà kinh tế của thời kỳ nào?", "options": {"A": "Thời kỳ tích lũy nguyên thủy tư bản chủ nghĩa", "B": "Thời kỳ hiệp tác giản đơn", "C": "Thời kỳ công trường thủ công", "D": "Thời kỳ đại công nghiệp cơ khí"}, "answer": "D"}, {"n": 13, "q": "Ai là người được C.Mác coi là sáng lập ra kinh tế chính trị tư sản cổ điển?", "options": {"A": "Smith", "B": "Ricardo", "C": "W. Petty", "D": "R.T. Malthus"}, "answer": "C"}, {"n": 14, "q": "Hãy chọn phương án đúng về đặc điểm của chính sách kinh tế", "options": {"A": "Mang tính khách quan", "B": "Mang tính chủ quan", "C": "Phát huy tác dụng thông qua các hoạt động kinh tế của con người", "D": "Phát huy tác dụng thông qua các hoạt động xã hội của con người"}, "answer": "B"}, {"n": 15, "q": "Chọn phương án đúng về quy luật kinh tế và chính sách kinh tế:", "options": {"A": "Quy luật kinh tế là cơ sở của chính sách kinh tế", "B": "Chính sách kinh tế là hoạt động chủ quan của nhà nước trên cơ sở nhận thức và vận dụng các quy luật khách quan", "C": "Quy luật kinh tế và chính sách kinh tế đều phụ thuộc vào các điều kiện khách quan", "D": "Cả A, B và C"}, "answer": "D"}, {"n": 16, "q": "Hãy chọn phương án đúng về đặc điểm của quy luật kinh tế", "options": {"A": "Mang tính khách quan", "B": "Mang tính chủ quan", "C": "Phát huy tác dụng thông qua hoạt động kinh tế của con người", "D": "Tất cả đều sai"}, "answer": "A"}, {"n": 17, "q": "Chức năng nhận thức của kinh tế chính trị là nhằm:", "options": {"A": "Phát hiện bản chất của các hiện tượng và quá trình kinh tế", "B": "Sự tác động giữa quan hệ sản xuất với lực lượng sản xuất và kiến trúc thượng tầng", "C": "Tìm ra các quy luật kinh tế", "D": "Cả A, B và C"}, "answer": "D"}, {"n": 18, "q": "Chức năng phương pháp luận của kinh tế - chính trị Mác - Lênin thể hiện ở:", "options": {"A": "Trang bị phương pháp để xem xét thế giới nói chung", "B": "Là nền tảng lý luận cho các khoa học kinh tế ngành", "C": "Là cơ sở lý luận cho các khoa học nằm giáp ranh giữa các tri thức các ngành khác nhau.", "D": "Cả B và C"}, "answer": "D"}, {"n": 19, "q": "Chọn ý đúng trong các ý dưới đây:", "options": {"A": "Mọi nguyên liệu đều là đối tượng lao động", "B": "Mọi đối tượng lao động đều là nguyên liệu", "C": "Nguyên liệu là đối tượng lao động của các ngành công nghiệp chế biến", "D": "Cả a và c đều đúng"}, "answer": "D"}, {"n": 20, "q": "Tư liệu lao động gồm có:", "options": {"A": "Công cụ lao động", "B": "Các vật để chứa đựng, bảo quản", "C": "Kết cấu hạ tầng sản xuất", "D": "Cả a, b, c"}, "answer": "D"}, {"n": 21, "q": "Trong tư liệu lao động, bộ phận nào quyết định đến năng suất lao động?", "options": {"A": "Công cụ lao động", "B": "Nguyên vật liệu cho sản xuất", "C": "Các vật chứa đựng, bảo quản", "D": "Kết cấu hạ tầng sản xuất"}, "answer": "A"}, {"n": 22, "q": "Bộ phận nào của tư liệu lao động được coi là tiêu chí phản ánh đặc trưng phát triển của một thời đại kinh tế:", "options": {"A": "Công cụ lao động", "B": "Kết cấu hạ tầng sản xuất", "C": "Nhà cửa, kho bãi ... để chứa đựng, bảo quản", "D": "Cả a và b"}, "answer": "A"}, {"n": 23, "q": "Trong nền sản xuất lớn hiện đại, yếu tố nào giữ vai trò quyết định của quá trình lao động sản xuất?", "options": {"A": "Sức lao động", "B": "Tư liệu sản xuất hiện đại", "C": "Công cụ sản xuất tiên tiến", "D": "Đối tượng lao động"}, "answer": "A"}, {"n": 24, "q": "Phương thức sản xuất là sự thống nhất của:", "options": {"A": "Tồn tại xã hội và ý thức xã hội", "B": "Tồn tại xã hội và ý thức xã hội", "C": "Lực lượng sản xuất và quan hệ sản xuất", "D": "Cơ cấu kinh tế và kết cấu giai cấp xã hội"}, "answer": "C"}, {"n": 25, "q": "Lực lượng sản xuất biểu hiện:", "options": {"A": "Quan hệ con người với tự nhiên", "B": "Quan hệ con người với con người", "C": "Quan hệ con người với tự nhiên và quan hệ người với người", "D": "Cả a, b, c"}, "answer": "A"}, {"n": 26, "q": "Trong thời đại ngày nay, lực lượng sản xuất bao gồm các yếu tố nào?", "options": {"A": "Người lao động", "B": "Tư liệu sản xuất", "C": "Khoa học công nghệ", "D": "Cả a, b, c"}, "answer": "D"}, {"n": 27, "q": "Yếu tố chủ thể của lực lượng sản xuất là:", "options": {"A": "Tư liệu sản xuất hiện đại", "B": "Con người với kỹ năng, kỹ xảo và tri thức được tích luỹ lại", "C": "Khoa học công nghệ tiên tiến", "D": "Cả b và c"}, "answer": "B"}, {"n": 28, "q": "Quan hệ sản xuất biểu hiện:", "options": {"A": "Quan hệ giữa người với tự nhiên", "B": "Quan hệ kinh tế giữa người với người trong quá trình sản xuất", "C": "Quan hệ giữa người với người trong xã hội", "D": "Cả a, b, c"}, "answer": "B"}, {"n": 29, "q": "Quan hệ nào giữ vai trò quyết định trong quan hệ sản xuất:", "options": {"A": "Quan hệ sở hữu", "B": "Quan hệ phân phối", "C": "Quan hệ tổ chức quản lý", "D": "Không quan hệ nào quyết"}, "answer": "A"}, {"n": 30, "q": "Quan hệ sản xuất được hình thành do:", "options": {"A": "Ý muốn chủ quan của con người", "B": "Do giai cấp thống trị quy định thành pháp luật", "C": "Do tính chất và trình độ phát triển của lực lượng sản xuất", "D": "Cả a, b, c"}, "answer": "C"}, {"n": 31, "q": "Lực lượng sản xuất và quan hệ sản xuất có quan hệ với nhau thế nào?", "options": {"A": "Tác động qua lại với nhau", "B": "Lực lượng sản xuất quyết định quan hệ sản xuất", "C": "Quan hệ sản xuất có tác động trở lại đối với lực lượng sản xuất", "D": "Cả a, b và c"}, "answer": "D"}, {"n": 32, "q": "Khi nào quan hệ sản xuất được xem là phù hợp với tính chất và trình độ phát triển của lực lượng sản xuất?", "options": {"A": "Thúc đẩy lực lượng sản xuất phát triển", "B": "Cải thiện đời sống nhân dân", "C": "Tạo điều kiện thực hiện công bằng xã hội", "D": "Cả a, b, c"}, "answer": "A"}, {"n": 33, "q": "Các phương thức sản xuất nối tiếp nhau trong lịch sử theo trình tự nào?", "options": {"A": "Cộng sản nguyên thuỷ- phong kiến- chiếm hữu nô lệ- tư bản – chủ nghĩa cộng sản", "B": "Cộng sản nguyên thuỷ- chiếm hữu nô lệ- phong kiến- tư bản- chủ nghĩa cộng sản", "C": "Chiếm hữu nô lệ - cộng sản nguyên thuỷ - phong kiến - tư bản - chủ nghĩa cộng sản", "D": "Cộng sản nguyên thuỷ - chiếm hữu nô lệ - tư bản - phong kiến - chủ nghĩa cộng sản"}, "answer": "B"}, {"n": 34, "q": "Tái sản xuất là:", "options": {"A": "Là quá trình sản xuất", "B": "Là quá trình sản xuất được lặp đi lặp lại và phục hồi không ngừng", "C": "Là sự khôi phục lại sản xuất", "D": "Cả a, b, c"}, "answer": "B"}, {"n": 35, "q": "Căn cứ vào đâu để phân chia thành tái sản xuất cá biệt và tái sản xuất xã hội?", "options": {"A": "Căn cứ vào phạm vi sản xuất", "B": "Căn cứ vào tốc độ sản xuất", "C": "Căn cứ vào tính chất sản xuất", "D": "Căn cứ vào nội dung sản xuất"}, "answer": "A"}, {"n": 36, "q": "Căn cứ vào đâu để chia ra thành tái sản xuất giản đơn và tái sản xuất mở rộng?", "options": {"A": "Căn cứ vào phạm vi", "B": "Căn cứ vào nội dung", "C": "Căn cứ vào tính chất", "D": "Căn cứ vào quy mô"}, "answer": "D"}, {"n": 37, "q": "Loại tái sản xuất nào làm tăng sản phẩm chủ yếu do tăng năng suất lao động và hiệu quả sử dụng các nguồn lực?", "options": {"A": "Tái sản xuất giản đơn", "B": "Tái sản xuất mở rộng", "C": "Tái sản xuất mở rộng theo chiều rộng", "D": "Tái sản xuất mở rộng theo chiều sâu"}, "answer": "D"}, {"n": 38, "q": "Chọn ý sai về tái sản xuất giản đơn và tái sản xuất mở rộng?", "options": {"A": "Tái sản xuất giản đơn là đặc trưng của nền sản xuất nhỏ", "B": "Tái sản xuất giản đơn là việc tổ chức sản xuất đơn giản, không phức tạp", "C": "Tái sản xuất mở rộng là đặc trưng của nền sản xuất lớn", "D": "Sản phẩm thặng dư là nguồn gốc của tái sản xuất mở rộng"}, "answer": "B"}, {"n": 39, "q": "Chọn ý sai về tái sản xuất mở rộng theo chiều rộng và tái sản xuất mở rộng theo chiều sâu?", "options": {"A": "Đều làm cho sản phẩm tăng lên", "B": "Cả hai hình thức tái sản xuất đều dựa trên cơ sở tăng năng suất lao động và hiệu quả sử dụng các yếu tố đầu vào", "C": "Tái sản xuất mở rộng theo chiều sâu sử dụng tài nguyên hiệu quả hơn và gây ra ô nhiễm ít hơn tái sản xuất mở rộng theo chiều rộng", "D": "Cả b và c"}, "answer": "B"}, {"n": 40, "q": "Tiêu chí nào là quan trọng nhất để phân biệt các hình thái kinh tế - xã hội?", "options": {"A": "Lực lượng sản xuất", "B": "Quan hệ sản xuất", "C": "Tồn tại xã hội", "D": "Kiến trúc thượng tầng"}, "answer": "B"}, {"n": 41, "q": "Kinh tế chính trị chính thức trở thành một môn khoa học vào thời gian nào?", "options": {"A": "Thế kỷ 16", "B": "Thế kỷ 17", "C": "Thế kỷ 18", "D": "Thế kỷ 19"}, "answer": "B"}, {"n": 42, "q": "Trường phái nào được ghi nhận là hệ thống lý luận kinh tế chính trị bước đầu nghiên cứu về nền sản xuất tư bản chủ nghĩa?", "options": {"A": "trường phái trọng Tiền", "B": "chủ nghĩa trọng Nông", "C": "chủ nghĩa trọng Thương", "D": "Kinh tế chính trị Tư sản cổ điển Anh"}, "answer": "C"}, {"n": 43, "q": "Chủ nghĩa trọng Thương đặc biệt coi trọng vai trò hoạt động trong lĩnh vực nào?", "options": {"A": "Lưu thông", "B": "Sản xuất", "C": "Tiêu dùng", "D": "Phân phối"}, "answer": "A"}, {"n": 44, "q": "Chủ nghĩa trọng Thương ra đời ở thời kỳ nào?", "options": {"A": "Chủ nghĩa tư bản độc quyền nhà nước", "B": "Tích lũy nguyên thủy tư bản chủ nghĩa", "C": "Chủ nghĩa tư bản tự do cạnh tranh", "D": "Chủ nghĩa tư bản độc quyền"}, "answer": "B"}, {"n": 45, "q": "Ý nghĩa của tư tưởng kinh tế của chủ nghĩa trọng Thương là gì?", "options": {"A": "Phát hiện ra quy luật kinh tế", "B": "Áp dụng quy luật kinh tế", "C": "Chưa phát hiện quy luật kinh tế", "D": "Phát hiện và áp dụng quy luật kinh tế"}, "answer": "C"}, {"n": 46, "q": "Chủ nghĩa trọng Thương lý giải nguồn gốc của lợi nhuận được tạo ra từ đâu?", "options": {"A": "Nông nghiệp", "B": "Công nghiệp", "C": "Thương nghiệp", "D": "Dịch vụ"}, "answer": "C"}, {"n": 47, "q": "Kinh tế chính trị Tư sản cổ điển Anh hình thành và phát triển vào thời gian nào?", "options": {"A": "Cuối thế kỷ 16 đến nửa đầu thế kỷ 17", "B": "Cuối thế kỷ 17 đến nửa đầu thế kỷ 18", "C": "Cuối thế kỷ 18 đến nửa đầu thế kỷ 19", "D": "Cuối thế kỷ 19 đến nửa thế kỷ 20"}, "answer": "A"}, {"n": 48, "q": "W. Petty là người sáng lập ra trường phái nào?", "options": {"A": "Chủ nghĩa trọng thương", "B": "Kinh tế chính trị cổ điển Pháp", "C": "Kinh tế chính trị cổ điển Anh", "D": "Kinh tế chính trị tiểu tư sản"}, "answer": "C"}, {"n": 49, "q": "C.Mác đã đánh giá người sáng lập ra kinh tế chính trị cổ điển Anh là ai?", "options": {"A": "W. Petty", "B": "Adam Smith", "C": "David Recacdo", "D": "Thomas Malthus"}, "answer": "A"}, {"n": 50, "q": "Trong những nhà tư tưởng sau, ai là nhà kinh tế chính trị cổ điển Anh?", "options": {"A": "C. Mác", "B": "David Recacdo", "C": "Ôoen", "D": "V.I.Lênin"}, "answer": "B"}, {"n": 51, "q": "Lý luận kinh tế chính trị của C.Mác và Ph.Ăngghen được thể hiện tập trung và cô đọng nhất trong tác phẩm nào?", "options": {"A": "Bản thảo kinh tế", "B": "Tư bản", "C": "Hệ tư tưởng Đức", "D": "Lao động làm thuê và tư bản"}, "answer": "B"}, {"n": 52, "q": "Học thuyết nào giữ vị trí là “Hòn đá tảng” trong toàn bộ lý lu ận kinh tế c ủa Mác?", "options": {"A": "Học thuyết giá trị thặng dư", "B": "Học thuyết tích lũy", "C": "Học thuyết giá trị", "D": "Học thuyết tuần hoàn và chu chuyển tư bản"}, "answer": "A"}, {"n": 53, "q": "Kinh tế chính trị Mác - Lênin bắt đầu phát triển vào thời gian nào?", "options": {"A": "Từ đầu thế kỷ XIX", "B": "Từ giữa thế kỷ XIX", "C": "Từ cuối thế kỷ XIX", "D": "Từ đầu thế kỷ XX"}, "answer": "B"}, {"n": 54, "q": "Đối tượng nghiên cứu của chủ nghĩa trọng Thương thuộc lĩnh vực nào?", "options": {"A": "Lưu thông", "B": "Sản xuất", "C": "Tiền tệ", "D": "Dịch vụ"}, "answer": "A"}, {"n": 55, "q": "Chủ nghĩa trọng Nông có đối tượng nghiên cứu thuộc lĩnh vực nào?", "options": {"A": "Nông nghiệp", "B": "Thương nghiệp", "C": "Công nghiệp", "D": "Dịch vụ"}, "answer": "A"}, {"n": 56, "q": "Đối tượng nghiên cứu của Kinh tế chính trị cổ điển Anh là các quan hệ kinh tế", "options": {"A": "Sản xuất", "B": "Lưu thông", "C": "Dịch vụ", "D": "Tài chính"}, "answer": "A"}, {"n": 57, "q": "Trong những nhà tư tưởng sau, ai là nhà Kinh tế chính tr ị c ổ đi ển Anh?", "options": {"A": "C.Mác", "B": "A. Smith", "C": "S. Phuriê", "D": "Hegel"}, "answer": "B"}, {"n": 58, "q": "Mục đích nghiên cứu của Kinh tế chính trị Mác - Lênin là gì?", "options": {"A": "Tìm ra các quy luật kinh tế chi phối sự vận động của phương thức sản xuất", "B": "Phát hiện ra các quy luật kinh tế chi phối các quan hệ giữa người với người trong sản xuất và trao đổi", "C": "Vận dụng quy luật kinh tế chi phối quan hệ sản xuất và trao đổi", "D": "Giải quyết hài hòa các lợi ích kinh tế"}, "answer": "B"}, {"n": 59, "q": "Kinh tế chính trị Mác - Lênin có nhiệm vụ nghiên cứu là…", "options": {"A": "Tìm ra bản chất của lực lượng sản xuất", "B": "Tìm ra bản chất của quan hệ sản xuất xã hội", "C": "Tìm ra các quy luật kinh tế và sự tác động của nó nhằm ứng dụng một cách có hiệu quả trong thực tiễn", "D": "Tìm ra các quy luật kinh tế nhằm đạt được hiệu quả kinh tế mong muốn"}, "answer": "C"}, {"n": 60, "q": "Quy luật kinh tế là…?", "options": {"A": "Những mối liên hệ phản ánh bản chất, khách quan, lặp lại của các hiện tượng và quá trình kinh tế", "B": "Phản ánh bản chất của các hiện tượng trong xã hội", "C": "Khách quan tồn tại trong mọi phương thức sản xuất", "D": "Chủ quan tồn tại trong mọi phương thức sản xuất"}, "answer": "A"}, {"n": 61, "q": "Điền từ vào chỗ trống: […] tồn tại khách quan, không phụ thuộc vào ý chí của con người, con người không thể thủ tiêu […] nhưng có thể nhận thức và vận dụng đ ể phục vụ cho lợi ích của mình.", "options": {"A": "Quy luật kinh tế … quy luật kinh tế", "B": "Quy luật kinh tế … chính sách kinh tế", "C": "Chính sách kinh tế … thể chế kinh tế", "D": "Đường lối kinh tế … chính sách kinh tế"}, "answer": "A"}, {"n": 62, "q": "Điền từ vào chỗ trống: Chính sách kinh tế là sản phẩm chủ quan của con người được hình thành trên cơ sở vận dụng các […].", "options": {"A": "Quy luật kinh tế", "B": "Thể chế kinh tế", "C": "Chính sách kinh tế", "D": "Đường lối kinh tế"}, "answer": "A"}, {"n": 63, "q": "Chủ nghĩa trọng thương nhấn mạnh vai trò của:", "options": {"A": "Hoạt động ngoại thương", "B": "Sản xuất nông nghiệp", "C": "Sản xuất công nghiệp", "D": "Sản xuất tiểu thủ công nghiệp"}, "answer": "A"}, {"n": 64, "q": "Người sáng lập ra chủ nghĩa Mác là:", "options": {"A": "C. Mác", "B": "C. Mác và Ph.Ăng ghen", "C": "C. Mác và V.I. Lênin", "D": "C. Mác, Ph. Ăng ghen và V.I. Lênin"}, "answer": "B"}];
+let mode = "practice", order = [], idx = 0, picked = {}, checkedPractice = {}, startAt = null, timerInt = null, finished = false;
+const EXAM_SECONDS = 64 * 60;
+const LETTERS = ["A","B","C","D"];
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+const HKEY = "quizHistory:" + location.pathname;
+function loadHist(){ try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch(e){ return []; } }
+function saveHist(e){ const h = loadHist(); h.push(e); try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch(err){} }
+function fmtTime(t){ const d = new Date(t); const p = n => String(n).padStart(2,'0'); return p(d.getHours()) + ":" + p(d.getMinutes()) + " " + p(d.getDate()) + "/" + p(d.getMonth()+1) + "/" + d.getFullYear(); }
+function renderHistory(){
+  const h = loadHist();
+  const html = h.length ? ("<h3>Lịch sử làm bài — bạn đã làm " + h.length + " lần</h3>" + h.slice().reverse().slice(0,10).map((e, ri) => {
+    const n = h.length - ri;
+    return "<div class='hrow'><span>Lần " + n + " · " + fmtTime(e.t) + " · " + (e.mode === 'exam' ? "Thi thử" : "Luyện tập") + "</span><span><span style='color:#1d9d55;font-weight:600;'>Đúng " + e.right + "</span> · <span style='color:#d63b3b;font-weight:600;'>Sai " + (e.wrong + (e.blank||0)) + "</span> / " + e.total + " câu</span></div>";
+  }).join("") + "<div class='center' style='margin-top:10px;'><button class='btn ghost' style='padding:8px 16px;font-size:14px;' onclick='clearHist()'>Xóa lịch sử</button></div>") : "<h3>Lịch sử làm bài</h3><p style='font-size:14px;color:#5a6b80;'>Bạn chưa làm lần nào. Làm xong một lượt rồi nộp bài, kết quả đúng/sai của từng lần sẽ hiện ở đây.</p>";
+  const hs = document.getElementById('histStart'); if(hs){ hs.innerHTML = html; hs.classList.remove('hidden'); }
+  const hr = document.getElementById('histResult'); if(hr){ hr.innerHTML = h.length ? html : ""; hr.classList.toggle('hidden', !h.length); }
+}
+function clearHist(){ if(confirm("Xóa toàn bộ lịch sử làm bài trên máy này?")){ localStorage.removeItem(HKEY); renderHistory(); } }
+function goHome(){
+  finished = true; clearInterval(timerInt);
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-start').classList.remove('hidden');
+  renderHistory();
+  window.scrollTo({top:0});
+}
+
+function startQuiz(subset){
+  mode = document.querySelector('input[name="mode"]:checked') ? document.querySelector('input[name="mode"]:checked').value : mode;
+  let qs = subset ? subset.slice() : DATA.slice();
+  if(!subset && document.getElementById('shuffleQ').checked) shuffle(qs);
+  order = qs.map(q => {
+    let opts = LETTERS.filter(L => q.options[L] !== undefined && q.options[L] !== null && String(q.options[L]).trim() !== "").map(L => ({letter: L, text: q.options[L]}));
+    if(!subset && document.getElementById('shuffleA').checked) shuffle(opts);
+    return { n: q.n, q: q.q, note: q.note || "", options: opts, answerText: q.options[q.answer] };
+  });
+  idx = 0; picked = {}; checkedPractice = {}; finished = false;
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+  document.getElementById('btnSubmit').classList.remove('hidden');
+  startAt = Date.now();
+  clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick();
+  render();
+}
+function tick(){
+  if(finished) return;
+  const el = Math.floor((Date.now()-startAt)/1000);
+  const t = document.getElementById('timer');
+  if(mode === 'exam'){
+    const left = Math.max(0, EXAM_SECONDS - el);
+    t.textContent = "⏱ Còn " + String(Math.floor(left/60)).padStart(2,'0') + ":" + String(left%60).padStart(2,'0');
+    if(left <= 0) submitQuiz();
+  } else {
+    t.textContent = "⏱ " + String(Math.floor(el/60)).padStart(2,'0') + ":" + String(el%60).padStart(2,'0');
+  }
+}
+function render(){
+  const item = order[idx];
+  document.getElementById('counter').textContent = "Câu " + (idx+1) + "/" + order.length;
+  document.getElementById('bar').style.width = ((idx+1)/order.length*100) + "%";
+  document.getElementById('qtext').textContent = item.q;
+  const box = document.getElementById('answers'); box.innerHTML = "";
+  item.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = "ans";
+    b.innerHTML = '<span class="tag">' + LETTERS[i] + '.</span>' ;
+    b.appendChild(document.createTextNode(o.text));
+    if(picked[idx] === i) b.classList.add('sel');
+    if(mode === 'practice' && checkedPractice[idx]){
+      if(o.text === item.answerText) b.classList.add('right');
+      else if(picked[idx] === i) b.classList.add('wrong');
+    }
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  const fb = document.getElementById('feedback');
+  if(mode === 'practice' && checkedPractice[idx]){
+    const ok = picked[idx] !== undefined && item.options[picked[idx]].text === item.answerText;
+    fb.className = "feedback " + (ok ? "ok" : "bad");
+    fb.textContent = ok ? "Đúng rồi!" : "Chưa đúng. Đáp án đúng: " + item.answerText;
+  } else { fb.className = "feedback"; fb.textContent = ""; }
+  const nt = document.getElementById('qnote');
+  if(item.note && (mode === 'exam' || checkedPractice[idx])) { nt.style.display = "block"; nt.textContent = item.note; }
+  else if(item.note && mode === 'practice' && checkedPractice[idx]) { nt.style.display = "block"; nt.textContent = item.note; }
+  else { nt.style.display = "none"; }
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').disabled = idx === order.length - 1;
+  updateLive(); renderGrid();
+}
+function choose(i){
+  if(finished) return;
+  if(mode === 'practice' && checkedPractice[idx]) return;
+  picked[idx] = i;
+  if(mode === 'practice') checkedPractice[idx] = true;
+  render();
+}
+function updateLive(){
+  document.getElementById('scoreLive').textContent = "";
+}
+function go(d){ idx = Math.min(order.length-1, Math.max(0, idx + d)); render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function toggleGrid(){ document.getElementById('grid').classList.toggle('hidden'); }
+function renderGrid(){
+  const g = document.getElementById('grid'); g.innerHTML = "";
+  order.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    if(picked[i] !== undefined) b.classList.add('done');
+    if(i === idx) b.classList.add('cur');
+    b.onclick = () => { idx = i; render(); };
+    g.appendChild(b);
+  });
+}
+function submitQuiz(){
+  if(finished) return;
+  if(mode === 'practice'){ finish(); return; }
+  const un = order.length - Object.keys(picked).length;
+  if(un > 0 && !confirm("Bạn còn " + un + " câu chưa chọn đáp án. Nộp bài luôn nhé?")) return;
+  finish();
+}
+function finish(){
+  finished = true; clearInterval(timerInt);
+  let right = 0; const wrongIdx = [];
+  order.forEach((it, i) => {
+    const ok = picked[i] !== undefined && it.options[picked[i]].text === it.answerText;
+    if(ok) right++; else wrongIdx.push(i);
+  });
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.remove('hidden');
+  document.getElementById('finalScore').textContent = right + "/" + order.length;
+  let answeredWrong = 0, blank = 0;
+  order.forEach((it, i) => { if(picked[i] === undefined) blank++; else if(it.options[picked[i]].text !== it.answerText) answeredWrong++; });
+  const bd = "<span class='ok'>Đúng: " + right + " câu</span> · <span class='bad'>Sai: " + answeredWrong + " câu</span>" + (blank ? " · <span class='skip'>Chưa làm: " + blank + " câu</span>" : "");
+  document.getElementById('finalBreakdown').innerHTML = bd;
+  document.getElementById('finalBreakdown2').innerHTML = bd;
+  if(order.length === DATA.length) saveHist({ t: Date.now(), mode: mode, total: order.length, right: right, wrong: answeredWrong, blank: blank });
+  renderHistory();
+  const pct = Math.round(right / order.length * 100);
+  document.getElementById('finalMsg').textContent = "Đúng " + pct + "%" + (wrongIdx.length ? " — xem lại " + wrongIdx.length + " câu sai ở dưới nhé." : " — xuất sắc, đúng hết!");
+  const btn = document.getElementById('btnRetryWrong');
+  btn.classList.toggle('hidden', wrongIdx.length === 0);
+  const rv = document.getElementById('review'); rv.innerHTML = wrongIdx.length ? "<h3 style='margin-bottom:6px;'>Các câu làm sai / chưa làm:</h3>" : "";
+  wrongIdx.forEach(i => {
+    const it = order[i];
+    const div = document.createElement('div'); div.className = "item";
+    const your = picked[i] === undefined ? "(chưa chọn)" : it.options[picked[i]].text;
+    div.innerHTML = "<b>Câu " + it.n + ":</b> " + it.q + "<br><span class='yours'>Bạn chọn: " + your + "</span><br><span class='correct'>Đáp án đúng: " + it.answerText + "</span>" + (it.note ? "<br><small style='color:#8a6d1a'>" + it.note + "</small>" : "");
+    rv.appendChild(div);
+  });
+  window.scrollTo({top:0});
+}
+function retryWrong(){
+  const wrongKeys = order.filter((it, i) => !(picked[i] !== undefined && it.options[picked[i]].text === it.answerText)).map(it => it.n + "|" + it.q);
+  const subset = DATA.filter(q => wrongKeys.includes(q.n + "|" + q.q));
+  mode = 'practice';
+  startQuiz(subset);
+}
+renderHistory();
+</script>
+<!-- QUIZ-GATE-START -->
+<style>
+#qg-overlay{position:fixed;inset:0;background:#f2f5fa;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#qg-box{background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(31,59,99,.15);max-width:420px;width:100%;padding:26px 22px;text-align:center}
+#qg-box h2{font-size:19px;color:#1f3b63;margin-bottom:8px}
+#qg-box p{font-size:14px;color:#5a6b80;margin-bottom:14px;line-height:1.5}
+#qg-box input{width:100%;padding:12px;border:1.5px solid #cfd9e6;border-radius:9px;font-size:15px;margin-bottom:10px}
+#qg-box button{width:100%;padding:13px;border:0;border-radius:9px;background:#1f5fa8;color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:8px}
+#qg-box button.secondary{background:#e8eef6;color:#1f3b63}
+#qg-msg{font-size:14px;min-height:20px;margin-bottom:8px}
+#qg-msg.err{color:#c0392b}#qg-msg.ok{color:#1e8449}
+#qg-watermark{position:fixed;right:10px;bottom:8px;z-index:99998;font-size:12px;color:rgba(31,59,99,.45);pointer-events:none;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+</style>
+<div id="qg-overlay"><div id="qg-box">
+<h2>Xác nhận người học</h2>
+<p id="qg-intro">Nhập họ tên của bạn để đăng ký vào làm bài. Sau khi được người bán xác nhận, bạn sẽ nhận mã riêng để kích hoạt trên thiết bị này.</p>
+<div id="qg-msg"></div>
+<input id="qg-name" placeholder="Họ và tên" autocomplete="name">
+<input id="qg-phone" placeholder="Số điện thoại (không bắt buộc)" autocomplete="tel">
+<input id="qg-code" placeholder="Mã kích hoạt" style="display:none;text-transform:uppercase">
+<button id="qg-register">Đăng ký vào làm bài</button>
+<button id="qg-have-code" class="secondary">Tôi đã có mã kích hoạt</button>
+<button id="qg-activate" style="display:none">Kích hoạt</button>
+</div></div>
+<script>
+(function(){
+var API="https://quiz-gate.quizgate-nam.workers.dev";
+var SUBJECT="ktct";var QUIZ="ktct-chuong1";
+function ls(k,v){if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}
+var deviceId=ls("qg_device");
+if(!deviceId){deviceId="d"+Math.random().toString(36).slice(2)+Date.now().toString(36);ls("qg_device",deviceId);}
+var msg=document.getElementById("qg-msg");
+function show(t,cls){msg.textContent=t;msg.className=cls||"";}
+function openQuiz(name){
+  var o=document.getElementById("qg-overlay");if(o)o.remove();
+  var w=document.createElement("div");w.id="qg-watermark";w.textContent="Bài làm của: "+name;
+  document.body.appendChild(w);
+}
+function post(path,data){
+  return fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})
+    .then(function(r){return r.json().then(function(j){return{status:r.status,body:j};});});
+}
+var session=ls("qg_session_"+SUBJECT);
+if(session){
+  post("/validate",{session:session,subject:SUBJECT,deviceId:deviceId}).then(function(res){
+    if(res.body.ok){openQuiz(res.body.name);}
+    else{localStorage.removeItem("qg_session_"+SUBJECT);show("Phiên đã hết hạn hoặc bị khóa, vui lòng đăng ký lại.","err");}
+  }).catch(function(){show("Không kết nối được hệ thống xác nhận, kiểm tra mạng rồi tải lại trang.","err");});
+}
+var nameInput=document.getElementById("qg-name");
+if(ls("qg_name"))nameInput.value=ls("qg_name");
+document.getElementById("qg-register").onclick=function(){
+  var name=nameInput.value.trim();
+  if(!name){show("Bạn nhập họ tên trước nhé.","err");return;}
+  ls("qg_name",name);
+  show("Đang gửi đăng ký...");
+  post("/register",{name:name,phone:document.getElementById("qg-phone").value.trim(),quiz:QUIZ,subject:SUBJECT,deviceId:deviceId})
+  .then(function(res){
+    if(res.body.status==="pending")show("Đã ghi nhận đăng ký của "+name+". Vui lòng chờ người bán xác nhận, sau đó bấm \"Tôi đã có mã kích hoạt\" để nhập mã.","ok");
+    else if(res.body.status==="approved")show("Bạn đã được xác nhận. Bấm \"Tôi đã có mã kích hoạt\" để nhập mã người bán gửi.","ok");
+    else if(res.body.status==="active")show("Thiết bị này đã kích hoạt. Nếu không vào được, liên hệ người bán.","ok");
+    else if(res.body.status==="locked")show("Tài khoản đã bị khóa. Liên hệ người bán.","err");
+    else show(res.body.error||"Có lỗi, thử lại sau.","err");
+  }).catch(function(){show("Không kết nối được hệ thống, kiểm tra mạng rồi thử lại.","err");});
+};
+document.getElementById("qg-have-code").onclick=function(){
+  document.getElementById("qg-code").style.display="block";
+  document.getElementById("qg-activate").style.display="block";
+  document.getElementById("qg-register").style.display="none";
+  this.style.display="none";
+  show("Nhập mã kích hoạt người bán đã gửi cho bạn.");
+};
+document.getElementById("qg-activate").onclick=function(){
+  var name=nameInput.value.trim();
+  var code=document.getElementById("qg-code").value.trim();
+  if(!name||!code){show("Nhập đủ họ tên và mã kích hoạt nhé.","err");return;}
+  ls("qg_name",name);
+  show("Đang kích hoạt...");
+  post("/activate",{name:name,code:code,subject:SUBJECT,deviceId:deviceId}).then(function(res){
+    if(res.body.ok){ls("qg_session_"+SUBJECT,res.body.session);openQuiz(res.body.name);}
+    else show(res.body.error||"Kích hoạt không thành công.","err");
+  }).catch(function(){show("Không kết nối được hệ thống, kiểm tra mạng rồi thử lại.","err");});
+};
+})();
+</script>
+<!-- QUIZ-GATE-END -->
+</body>
+</html>
